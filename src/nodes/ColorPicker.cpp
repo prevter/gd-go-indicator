@@ -16,14 +16,17 @@ bool ColorPicker::init(cocos2d::ccColor4B const &value, std::function<void(cocos
     return true;
 }
 
-void ColorPicker::updateColor(cocos2d::ccColor4B const &color) {
-    m_color = color;
-    m_callback(color);
-}
-
 void ColorPicker::onPickColor(CCObject*) {
     auto picker = geode::ColorPickPopup::create(m_color);
-    picker->setDelegate(this);
+
+    picker->setCallback([this](cocos2d::ccColor4B const& value) {
+        m_color = value;
+
+        m_colorSprite->setColor({ value.r, value.g, value.b });
+
+        if (m_callback) m_callback(value);
+    });
+
     picker->setColorTarget(m_colorSprite);
     picker->show();
 }

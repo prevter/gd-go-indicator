@@ -2,9 +2,9 @@
 
 struct IndicatorData;
 
-class LevelIndicatorsList : public geode::Popup<std::string const&> {
+class LevelIndicatorsList : public geode::Popup {
 protected:
-    bool setup(std::string const& id) override;
+    bool init(std::string const& id);
     cocos2d::CCMenu* createIndicatorCell(IndicatorData& data, int index);
     void refreshList();
 

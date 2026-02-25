@@ -47,7 +47,7 @@ void FontPickerPopup::updateFont() const {
 
 FontPickerPopup* FontPickerPopup::create(std::string const& font, std::function<void(std::string const&)> const& callback) {
     auto ret = new FontPickerPopup;
-    if (ret->initAnchored(300.f, 200.f, font, callback)) {
+    if (ret->init(font, callback)) {
         ret->autorelease();
         return ret;
     }
@@ -71,7 +71,10 @@ std::string FontPickerPopup::lookupFont(std::string const &fontFile) {
     return FontNames[index];
 }
 
-bool FontPickerPopup::setup(std::string const &font, std::function<void(std::string const &)> const &callback) {
+bool FontPickerPopup::init(std::string const &font, std::function<void(std::string const &)> const &callback) {
+
+    if (!Popup::init(300.f, 200.f)) return false;
+
     this->setTitle("Select a font");
 
     m_fontIndex = getFontIndex(font);

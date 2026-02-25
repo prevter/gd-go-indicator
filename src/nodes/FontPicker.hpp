@@ -1,8 +1,8 @@
 #pragma once
 
-class FontPickerPopup : public geode::Popup<std::string const&, std::function<void(std::string const&)> const&> {
+class FontPickerPopup : public geode::Popup {
 protected:
-    bool setup(std::string const& font, std::function<void(std::string const&)> const& callback) override;
+    bool init(std::string const& font, std::function<void(std::string const&)> const& callback);
     void nextFont(CCObject*);
     void prevFont(CCObject*);
     void updateFont() const;

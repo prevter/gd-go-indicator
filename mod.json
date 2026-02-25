@@ -1,14 +1,14 @@
 {
-	"geode": "4.7.0",
+	"geode": "5.0.1",
 	"gd": {
-		"win": "2.2074",
-		"android": "2.2074",
-		"mac": "2.2074",
-		"ios": "2.2074"
+		"win": "2.2081",
+		"android": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081"
 	},
 	"id": "prevter.go-indicator",
 	"name": "Go! Indicator",
-	"version": "v1.2.1",
+	"version": "v1.3.0",
 	"developer": "prevter",
 	"description": "Add custom markers to your progress bar",
 	"tags": ["interface", "customization"],
@@ -19,13 +19,14 @@
 	"resources": {
 		"sprites": [ "res/*.png" ]
 	},
-	"dependencies": [{
-		"id": "cvolton.level-id-api",
-		"version": "v1.1.0",
-		"importance": "required"
-	},{
-		"id": "geode.node-ids",
-		"version": ">=1.17.0",
-		"importance": "required"
-	}]
+	"dependencies": {
+		"cvolton.level-id-api": {
+			"version": ">=v2.0.0",
+			"required": true
+		},
+		"geode.node-ids": {
+			"version": ">=1.17.0",
+			"required": true
+		}
+	}
 }

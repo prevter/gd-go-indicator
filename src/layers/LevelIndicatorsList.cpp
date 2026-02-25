@@ -13,7 +13,10 @@ std::string unescapeNewlines(std::string const& text) {
     return geode::utils::string::replace(text, "\\n", "\n");
 }
 
-bool LevelIndicatorsList::setup(std::string const &id) {
+bool LevelIndicatorsList::init(std::string const &id) {
+
+    if (!Popup::init(420.f, 260.f)) return false;
+
     this->setTitle("Progress Indicators");
     m_title->setPositionX(170.f);
 
@@ -185,7 +188,7 @@ void LevelIndicatorsList::refreshList() {
 
 LevelIndicatorsList * LevelIndicatorsList::create(std::string const &id) {
     auto ret = new LevelIndicatorsList;
-    if (ret->initAnchored(420.f, 260.f, id)) {
+    if (ret->init(id)) {
         ret->autorelease();
         return ret;
     }
