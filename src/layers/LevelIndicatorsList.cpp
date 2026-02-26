@@ -64,7 +64,9 @@ bool LevelIndicatorsList::init(std::string const &id) {
     auto addIndicatorButton = geode::cocos::CCMenuItemExt::createSpriteExtra(ButtonSprite::create(
         "Add", 60.f, true, "bigFont.fnt", "GJ_button_01.png", 24.f, 0.5
         ), [this](auto) {
+        int index = static_cast<int>(m_indicators.size());
         m_indicators.push_back(IndicatorData { 50.0, "Go!", "bigFont.fnt", { 255, 255, 255, 255 }, true });
+        geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, index), 20.0);
         this->refreshList();
     });
     sidebarMenu->addChild(addIndicatorButton);
