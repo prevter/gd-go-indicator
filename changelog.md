@@ -1,3 +1,7 @@
+# 1.3.0
+- Bump Geode version to 5.0.1
+- Added individual scale option (thanks @glowrock)
+
 # 1.2.1
 - Bump Geode version to 4.7.0
 
