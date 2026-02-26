@@ -28,7 +28,7 @@ bool IndicatorNode::init(IndicatorData const &data, float width) {
     m_label->setOpacity(data.color.a);
     m_label->setAnchorPoint({ 0.5f, 1 });
     m_label->setPosition({ 0, -m_indicator->getScaledContentHeight() * 0.5f });
-    m_label->limitLabelWidth(width, 0.5f, 0.05f);
+    m_label->limitLabelWidth(width, 1.0f, 0.05f);
     this->addChild(m_label);
 
     return true;

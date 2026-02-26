@@ -74,21 +74,34 @@ bool LevelIndicatorsList::init(std::string const &id) {
     maxWidthLabel->setAlignment(cocos2d::kCCTextAlignmentCenter);
     sidebarMenu->addChild(maxWidthLabel);
 
-    auto maxWidthInput = geode::TextInput::create(100.f, "30.00", "bigFont.fnt");
-    maxWidthInput->setFilter("0123456789.");
-    maxWidthInput->setScale(0.75f);
-    maxWidthInput->setCallback([this](std::string const& text) {
+    m_maxWidthInput = geode::TextInput::create(100.f, "30.00", "bigFont.fnt");
+    m_maxWidthInput->setFilter("0123456789.");
+    m_maxWidthInput->setScale(0.75f);
+    m_maxWidthInput->setCallback([this](std::string const& text) {
         auto value = geode::utils::numFromString<double>(text);
         if (!value) return;
-        double clamped = std::clamp(*value, 5.0, 30.0);
+        double clamped = std::clamp(*value, 5.0, 60.0);
         geode::Mod::get()->setSavedValue(fmt::format("max-width-{}", m_levelId), clamped);
-
         for (int i = 0; i <= m_indicators.size(); i++) {
             geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, i), clamped);
         }
+        // update all individual inputs
+        auto children = m_scrollLayer->m_contentLayer->getChildren();
+        for (int i = 0; i < children->count(); i++) {
+            if (auto cell = geode::cast::typeinfo_cast<cocos2d::CCMenu*>(static_cast<CCNode*>(children->objectAtIndex(i)))) {
+                auto cellChildren = cell->getChildren();
+                for (int j = 0; j < cellChildren->count(); j++) {
+                    if (auto scaleInput = geode::cast::typeinfo_cast<geode::TextInput*>(static_cast<CCNode*>(cellChildren->objectAtIndex(j)))) {
+                        if (scaleInput->getID() == "scale-input"_spr) {
+                            scaleInput->setString(fmt::format("{:.2f}", clamped));
+                        }
+                    }
+                }
+            }
+        }
     });
-    maxWidthInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", m_levelId), 20.0)));
-    sidebarMenu->addChild(maxWidthInput);
+    m_maxWidthInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", m_levelId), 20.0)));
+    sidebarMenu->addChild(m_maxWidthInput);
 
     sidebarMenu->setLayout(
         geode::ColumnLayout::create()
@@ -161,14 +174,15 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData& data, i
     cell->addChildAtPosition(scaleLabel, geode::Anchor::BottomLeft, {245.f, 29.f});
 
     // individual scale input
-    auto scaleInput = geode::TextInput::create(65.f, "", "bigFont.fnt");
+    auto scaleInput = geode::TextInput::create(65.f, "20", "bigFont.fnt");
     scaleInput->setFilter("0123456789.");
     scaleInput->setScale(0.5f);
     scaleInput->setCallback([this, index](std::string const& text) {
         auto value = geode::utils::numFromString<double>(text);
         if (!value) return;
-        double clamped = std::clamp(*value, 5.0, 30.0);
+        double clamped = std::clamp(*value, 5.0, 60.0);
         geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, index), clamped);
+        updateUniversalInputPlaceholder(m_maxWidthInput);
     });
     scaleInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("indicator-width-{}-{}", m_levelId, index)), 20));
     scaleInput->setID("scale-input"_spr);
@@ -228,4 +242,24 @@ void LevelIndicatorsList::onExit() {
     IndicatorData::saveIndicators(m_levelId, m_indicators);
     if (auto pl = static_cast<GoIndicatorPlayLayer*>(PlayLayer::get()))
         pl->recreateIndicators();
+}
+
+bool LevelIndicatorsList::allIndicatorsMatchUniversal() {
+    double universal = geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", m_levelId), 20.0);
+    for (int i = 0; i < m_indicators.size(); i++) {
+        double indValue = geode::Mod::get()->getSavedValue<double>(fmt::format("indicator-width-{}-{}", m_levelId, i), 20.0);
+        if (std::abs(indValue - universal) > 0.01) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void LevelIndicatorsList::updateUniversalInputPlaceholder(geode::TextInput* universalInput) {
+    if (allIndicatorsMatchUniversal()) {
+        universalInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", m_levelId), 20.0)));
+    } else {
+        universalInput->setString("");
+        universalInput->setPlaceholder("Mixed");
+    }
 }
