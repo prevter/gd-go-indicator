@@ -30,10 +30,14 @@ void GoIndicatorPlayLayer::recreateIndicators() {
     if (!IndicatorData::hasIndicators(getLevelId())) return;
 
     auto indicators = IndicatorData::getIndicators(getLevelId());
-    auto width = geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", getLevelId()), 20.0);
+    auto universalWidth = geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", getLevelId()), 20.0);
+    int index = 0;
     for (auto const& indicator : indicators) {
         if (!indicator.enabled) continue;
+        auto individualKey = fmt::format("indicator-width-{}-{}", getLevelId(), index);
+        double width = geode::Mod::get()->getSavedValue<double>(individualKey, universalWidth);
         fields->m_indicators.push_back(this->addIndicator(indicator, width));
+        index++;
     }
 }
 

@@ -8,6 +8,7 @@ protected:
 
 public:
     static IndicatorNode* create(IndicatorData const& data, float width);
+    void applyWidth(float width);
 
 protected:
     bool init(IndicatorData const& data, float width);
