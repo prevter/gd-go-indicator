@@ -103,6 +103,7 @@ bool LevelIndicatorsList::init(std::string const &id) {
         }
     });
     m_maxWidthInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", m_levelId), 20.0)));
+    updateUniversalInputPlaceholder(m_maxWidthInput);
     sidebarMenu->addChild(m_maxWidthInput);
 
     sidebarMenu->setLayout(
