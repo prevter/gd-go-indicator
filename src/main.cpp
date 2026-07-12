@@ -33,17 +33,30 @@ void GoIndicatorPlayLayer::recreateIndicators() {
         indicator->removeFromParentAndCleanup(true);
     fields->m_indicators.clear();
 
-    if (!IndicatorData::hasIndicators(getLevelId())) return;
-
-    auto indicators = IndicatorData::getIndicators(getLevelId());
     auto universalWidth = geode::Mod::get()->getSavedValue<double>(fmt::format("max-width-{}", getLevelId()), 20.0);
-    int index = 0;
-    for (auto const& indicator : indicators) {
-        if (!indicator.enabled) continue;
-        auto individualKey = fmt::format("indicator-width-{}-{}", getLevelId(), index);
-        double width = geode::Mod::get()->getSavedValue<double>(individualKey, universalWidth);
-        fields->m_indicators.push_back(this->addIndicator(indicator, width));
-        index++;
+    bool hasBestIndicator = false;
+
+    if (IndicatorData::hasIndicators(getLevelId())) {
+        auto indicators = IndicatorData::getIndicators(getLevelId());
+        int index = 0;
+        for (auto const& indicator : indicators) {
+            if (!indicator.enabled) continue;
+            auto individualKey = fmt::format("indicator-width-{}-{}", getLevelId(), index);
+            double width = geode::Mod::get()->getSavedValue<double>(individualKey, universalWidth);
+            fields->m_indicators.push_back(this->addIndicator(indicator, width));
+            hasBestIndicator |= indicator.isBestMode();
+            index++;
+        }
+    }
+
+    // automatically add a best % indicator on every level, unless the level
+    // already shows one of its own
+    if (!hasBestIndicator
+        && geode::Mod::get()->getSettingValue<bool>("global-best")
+        && m_level->m_normalPercent.value() > 0) {
+        auto data = IndicatorData { 0.0, "Best", "bigFont.fnt", { 255, 255, 255, 255 }, true };
+        data.enableBestMode();
+        fields->m_indicators.push_back(this->addIndicator(data, universalWidth));
     }
 }
 
