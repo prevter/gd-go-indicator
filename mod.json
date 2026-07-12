@@ -19,6 +19,14 @@
 	"resources": {
 		"sprites": [ "res/*.png" ]
 	},
+	"settings": {
+		"global-best": {
+			"type": "bool",
+			"default": false,
+			"name": "Global Best Indicator",
+			"description": "Automatically show a <cy>Best %</c> indicator on every level. Hidden while the best is <cr>0%</c> or the level already has its own <cy>Best %</c> indicator."
+		}
+	},
 	"dependencies": {
 		"cvolton.level-id-api": ">=v2.0.0",
 		"geode.node-ids": ">=1.17.0"
