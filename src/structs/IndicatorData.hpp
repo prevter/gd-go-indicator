@@ -48,18 +48,30 @@ T getOr(matjson::Value const& value, std::string_view key, T fallback) {
 template<>
 struct matjson::Serialize<IndicatorData> {
     static geode::Result<IndicatorData> fromJson(Value const& value) {
-        return geode::Ok(IndicatorData {
+        auto data = IndicatorData {
             .percentage = getOr<double>(value, "percentage", 50.0),
             .label = getOr<std::string>(value, "label", "Go!"),
             .font = getOr<std::string>(value, "font", "bigFont.fnt"),
             .color = getOr<cocos2d::ccColor4B>(value, "color", { 255, 255, 255, 255 }),
             .enabled = getOr<bool>(value, "enabled", true),
-        });
+        };
+
+        // best mode is stored as an explicit flag, since the infinity sentinel
+        // is not representable in JSON; a non-numeric "percentage" means the
+        // save came from a version that serialized the sentinel directly
+        if (getOr<bool>(value, "best", false)) {
+            data.enableBestMode();
+        } else if (auto percentage = value.get("percentage"); percentage && !percentage.unwrap().isNumber()) {
+            data.enableBestMode();
+        }
+
+        return geode::Ok(data);
     }
 
     static Value toJson(IndicatorData const& value) {
         auto obj = Value();
-        obj["percentage"] = value.percentage;
+        obj["percentage"] = value.isBestMode() ? 100.0 : value.percentage;
+        obj["best"] = value.isBestMode();
         obj["label"] = value.label;
         obj["color"] = value.color;
         obj["enabled"] = value.enabled;
