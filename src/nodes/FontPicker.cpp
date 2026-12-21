@@ -40,9 +40,9 @@ constexpr std::array FontNames = {
 
 void FontPickerPopup::updateFont() const {
     auto font = FontFiles[m_fontIndex];
-    m_fontLabel->setFntFile(font);
+    m_fontLabel->setFont(font);
     m_fontLabel->setString(lookupFont(font).c_str());
-    m_fontLabel->limitLabelWidth(150.f, 1.f, 0.1f);
+    m_fontLabel->setLimitLabelWidth(150.f, 1.f, 0.1f);
 }
 
 FontPickerPopup* FontPickerPopup::create(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback) {
@@ -78,7 +78,7 @@ bool FontPickerPopup::init(geode::ZStringView font, geode::Function<void(geode::
 
     m_fontIndex = getFontIndex(font);
 
-    m_fontLabel = cocos2d::CCLabelBMFont::create(" ", "bigFont.fnt");
+    m_fontLabel = geode::Label::create(" ", "bigFont.fnt");
     m_fontLabel->setAnchorPoint({ 0.5f, 0.5f });
     m_fontLabel->setID("font-label"_spr);
     m_mainLayer->addChildAtPosition(m_fontLabel, geode::Anchor::Center);
@@ -125,12 +125,16 @@ void FontPickerPopup::prevFont(CCObject*) {
 }
 
 bool FontPicker::init(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback) {
-    auto spr = ButtonSprite::create("A", 10.f, true, font.c_str(), "GJ_button_05.png", 24.f, 0.4);
+    auto spr = cocos2d::extension::CCScale9Sprite::create("GJ_button_05.png");
     if (!spr) return false;
+    spr->setContentSize({ 30.f, 30.f });
 
+    m_fontLabel = geode::Label::create("A", font.c_str());
+    if (!m_fontLabel) return false;
+    m_fontLabel->setLimitLabelWidth(20.f, 0.6f, 0.1f);
+
+    spr->addChildAtPosition(m_fontLabel, geode::Anchor::Center);
     spr->setScale(0.75f);
-    m_fontLabel = spr->getChildByType<cocos2d::CCLabelBMFont>(0);
-    m_fontLabel->limitLabelWidth(10.f, 2.f, 0.1f);
 
     m_font = font;
     m_callback = std::move(callback);
@@ -165,6 +169,6 @@ void FontPicker::setFont(geode::ZStringView font) {
         geode::log::error("FontPicker::setFont: m_fontLabel is null");
         return;
     }
-    m_fontLabel->setFntFile(font.c_str());
-    m_fontLabel->limitLabelWidth(10.f, 2.f, 0.1f);
+    m_fontLabel->setFont(font.c_str());
+    m_fontLabel->setLimitLabelWidth(10.f, 2.f, 0.1f);
 }

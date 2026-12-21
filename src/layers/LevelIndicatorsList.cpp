@@ -1,3 +1,4 @@
+#include <Geode/ui/Label.hpp>
 #include "LevelIndicatorsList.hpp"
 #include "../GoIndicatorPlayLayer.hpp"
 #include "../structs/IndicatorData.hpp"
@@ -49,7 +50,7 @@ bool LevelIndicatorsList::init(std::string id) {
     m_enableToggler->toggle(IndicatorData::hasIndicators(m_levelId));
     togglerMenu->addChildAtPosition(m_enableToggler, geode::Anchor::TopRight, {-75.f, -20.f});
 
-    auto enabledLabel = cocos2d::CCLabelBMFont::create("Enabled", "bigFont.fnt");
+    auto enabledLabel = geode::Label::create("Enabled", "bigFont.fnt");
     enabledLabel->setScale(0.4f);
     togglerMenu->addChildAtPosition(enabledLabel, geode::Anchor::TopRight, {-35.f, -20.f});
     m_mainLayer->addChild(togglerMenu);
@@ -74,12 +75,13 @@ bool LevelIndicatorsList::init(std::string id) {
     );
     sidebarMenu->addChild(addIndicatorButton);
 
-    auto maxWidthLabel = cocos2d::CCLabelBMFont::create("Universal\nScale", "bigFont.fnt");
-    maxWidthLabel->limitLabelWidth(76.f, 0.5f, 0.1f);
-    maxWidthLabel->setAlignment(cocos2d::kCCTextAlignmentCenter);
+    auto maxWidthLabel = geode::Label::create("Universal\nScale", "bigFont.fnt");
+    maxWidthLabel->setLimitLabelWidth(76.f, 0.5f, 0.1f);
+    maxWidthLabel->setAlignment(geode::Label::Alignment::Center);
     sidebarMenu->addChild(maxWidthLabel);
 
     m_maxWidthInput = geode::TextInput::create(100.f, "30.00", "bigFont.fnt");
+    m_maxWidthInput->setNumericMode(true);
     m_maxWidthInput->setFilter("0123456789.");
     m_maxWidthInput->setScale(0.75f);
     m_maxWidthInput->setCallback([this](std::string const& text) {
@@ -189,13 +191,14 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     cell->addChildAtPosition(labelInput, geode::Anchor::BottomLeft, {187.5f, 20.f});
 
     // individual scale label
-    auto scaleLabel = cocos2d::CCLabelBMFont::create("Scale", "bigFont.fnt");
+    auto scaleLabel = geode::Label::create("Scale", "bigFont.fnt");
     scaleLabel->setScale(0.3f);
     scaleLabel->setID("scale-label"_spr);
     cell->addChildAtPosition(scaleLabel, geode::Anchor::BottomLeft, {245.f, 29.f});
 
     // individual scale input
     auto scaleInput = geode::TextInput::create(65.f, "20", "bigFont.fnt");
+    scaleInput->setNumericMode(true);
     scaleInput->setFilter("0123456789.");
     scaleInput->setScale(0.5f);
     scaleInput->setCallback([this, index](std::string const& text) {
