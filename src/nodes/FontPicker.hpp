@@ -1,3 +1,4 @@
+#include <Geode/ui/Label.hpp>
 #pragma once
 
 class FontPickerPopup : public geode::Popup {
@@ -14,7 +15,7 @@ public:
 
 private:
     size_t m_fontIndex{};
-    cocos2d::CCLabelBMFont* m_fontLabel{};
+    geode::Label* m_fontLabel{};
     CCMenuItemSpriteExtra* m_nextFontButton{};
     CCMenuItemSpriteExtra* m_prevFontButton{};
 };
@@ -29,7 +30,7 @@ public:
     void setFont(geode::ZStringView font);
 
 protected:
-    cocos2d::CCLabelBMFont* m_fontLabel{};
+    geode::Label* m_fontLabel{};
     geode::ZStringView m_font{};
     geode::Function<void(geode::ZStringView)> m_callback{};
 };

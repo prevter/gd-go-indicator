@@ -18,6 +18,7 @@ bool FloatSlider::init(double min, double max, double value, std::function<void(
     this->addChild(m_slider);
 
     m_input = geode::TextInput::create(100.f, "50.00", "bigFont.fnt");
+    m_input->setNumericMode(true);
     m_input->setFilter("0123456789.");
     m_input->setCallback([this](std::string const& text) {
         auto value = geode::utils::numFromString<double>(text);

@@ -1,4 +1,4 @@
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 
 #include "layers/LevelIndicatorsList.hpp"
@@ -71,7 +71,8 @@ struct GoIndicatorPauseLayer final : geode::Modify<GoIndicatorPauseLayer, PauseL
         auto pl = PlayLayer::get();
         if (!pl || pl->m_level->isPlatformer()) return;
 
-        auto menu = this->getChildByID("right-button-menu");
+        auto menu = this->getChildByIDRecursive("right-button-menu");
+        if (!menu) return;
         auto btnSprite = geode::CircleButtonSprite::createWithSprite("button-icon.png"_spr, 1.f,
             geode::CircleBaseColor::Green, geode::CircleBaseSize::Tiny
         );
